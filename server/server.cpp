@@ -9,10 +9,12 @@
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
+#include <cerrno>
 #include <deque>
 #include <iostream>
 #include <map>
 #include <memory>
+#include <stdexcept>
 #include <netdb.h>
 #include <string>
 #include <sys/socket.h>

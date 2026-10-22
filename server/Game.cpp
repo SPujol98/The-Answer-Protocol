@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <sstream>
+#include <cctype>
 
 namespace tap {
 namespace {
