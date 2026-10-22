@@ -100,6 +100,7 @@ private:
     void advance_defeat_quests(Player& player, const std::string& npc_type);
     void respawn_item(const std::string& item_type);
     void remove_from_group(Player& player);
+    void end_combat(Player& player);
 
     void send(Player& player, const std::string& message);
     void broadcast_global(const std::string& message, const std::string& excluded = {});
