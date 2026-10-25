@@ -567,6 +567,18 @@ std::string Game::quests(const Player& player) const
     return ok(json + ']');
 }
 
+std::string handleTalkCommand(Player& player, NpcInstance& npc)
+{
+    if (player.room_id == npc.room_id)
+    {
+
+    }
+    else
+    {
+        map
+    }
+}
+
 ItemInstance Game::make_item(const std::string& type)
 {
     return {type + "." + std::to_string(next_item_id_++), type};
