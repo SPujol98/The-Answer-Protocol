@@ -75,10 +75,16 @@ Documented extensions and choices:
   commands use `ERR 202 NOT_CONNECTED`; repeated CONNECT uses
   `ERR 203 ALREADY_CONNECTED`; invalid DEFEND/FLEE uses `ERR 407 NOT_IN_COMBAT`;
   missing targets use `ERR 408 TARGET_MISSING`.
+- Before `CONNECT`, only `CONNECT <username>` and `QUIT` are accepted. `QUIT` replies
+  `OK bye` and closes the connection gracefully. Any other command returns
+  `ERR 202 NOT_CONNECTED`; an empty line or a `CONNECT` without exactly one username
+  returns `ERR 400 BAD_REQUEST`.
 - Group lookup extensions reuse `404` with explicit `PLAYER_NOT_FOUND` or
   `GROUP_INVITE_NOT_FOUND`; a non-leader invite uses `401 NOT_GROUP_LEADER`.
 - `WHO` follows the RFC response `OK players=<count>`.
-- `TALK` follows the RFC plain-dialogue response.
+- `TALK` follows the RFC plain-dialogue response and cycles through the NPC's dialogue
+  lines. Each player keeps a separate counter per NPC instance, so conversations are
+  independent between players and wrap around after the last line.
 - Additional informational events are `EVT ROOM ITEM ...`, `EVT ROOM COMBAT ...`,
   `EVT QUEST OBJECTIVE ...`, and `EVT QUEST COMPLETE ...`. Clients may ignore
   unknown events.

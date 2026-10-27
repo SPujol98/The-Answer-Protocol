@@ -151,10 +151,23 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
         logger->info("command_received",
                      {{"remote", remote}, {"player", player_name}, {"line", line}});
         if (player_name.empty()) {
-            if (command.name != "CONNECT" || command.arguments.size() != 1) {
-                const std::string reply = tap::error(400, "BAD_REQUEST");
-                output->enqueue(reply);
-                logger->warn("response_error", {{"remote", remote}, {"response", reply}});
+            if (command.name == "QUIT") {
+                const std::string out = tap::ok("bye");
+                output->enqueue(out);
+                logger->info("response", {{"remote", remote}, {"response", out}});
+                graceful = true;
+                break;
+            }
+            std::string rejection; 
+            if (command.name.empty()) 
+                rejection = tap::error(400, "BAD_REQUEST");
+            else if (command.name != "CONNECT")
+                rejection = tap::error(202, "NOT_CONNECTED");
+            else if (command.arguments.size() != 1) 
+                rejection = tap::error(400, "BAD_REQUEST");
+            if (!rejection.empty()) {
+                output->enqueue(rejection);
+                logger->warn("response_error", {{"remote", remote}, {"response", rejection}});
                 continue;
             }
             const std::string reply = game->connect(command.arguments.front(), output);
