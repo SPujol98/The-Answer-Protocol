@@ -180,7 +180,25 @@ void test_fetch_quest()
             "consumed fetch resource respawns for other players");
 }
 
+void test_talk_rotation()
+{
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+
+    auto alice = std::make_shared<FakeSink>();
+    require(game.connect("alice", alice) == "OK connected", "talk player connects");
+    run(game, "alice", "MOVE north");
+
+    const std::string first = run(game, "alice", "TALK baker").reply;
+    const std::string second = run(game, "alice", "TALK baker").reply;
+    const std::string third = run(game, "alice", "TALK baker").reply;
+
+    require(first != second, "TALK rotates through dialogue lines");
+    require(first == third, "TALK wraps around after the last line");
+}
+
 } // namespace
+
 
 int main()
 {
@@ -191,5 +209,6 @@ int main()
     test_groups();
     test_combat_quest();
     test_fetch_quest();
+    test_talk_rotation();
     std::cout << "All TAP tests passed\n";
 }
