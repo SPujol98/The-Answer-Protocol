@@ -1,0 +1,202 @@
+[
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++  -I/home/spujol-s/42/common_core/cpp/tap -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap_common.dir/common/Logger.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/common/Logger.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/common/Logger.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++  -I/home/spujol-s/42/common_core/cpp/tap -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap_common.dir/common/Protocol.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/common/Protocol.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/common/Protocol.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++  -I/home/spujol-s/42/common_core/cpp/tap -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap_common.dir/common/Socket.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/common/Socket.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/common/Socket.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap_game.dir/server/Game.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/server/Game.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/server/Game.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap_game.dir/server/World.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/server/World.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/server/World.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap-server.dir/server/server.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/server/server.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/server/server.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++  -I/home/spujol-s/42/common_core/cpp/tap -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap-cli.dir/cli/cli.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/cli/cli.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/cli/cli.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build",
+  "command": "/usr/bin/c++ -DTAP_WORLD_PATH=\\\"/home/spujol-s/42/common_core/cpp/tap/world.yaml\\\" -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -O3 -DNDEBUG -Wall -Wextra -Wpedantic -Werror -std=c++20 -o CMakeFiles/tap-tests.dir/tests/tests.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/tests/tests.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/tests/tests.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/contrib/graphbuilder.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/contrib/graphbuilder.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/contrib/graphbuilder.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/contrib/graphbuilderadapter.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/contrib/graphbuilderadapter.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/contrib/graphbuilderadapter.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/binary.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/binary.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/binary.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/convert.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/convert.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/convert.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/depthguard.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/depthguard.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/depthguard.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/directives.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/directives.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/directives.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/emit.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emit.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emit.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/emitfromevents.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitfromevents.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitfromevents.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/emitter.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitter.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitter.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/emitterstate.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitterstate.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitterstate.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/emitterutils.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitterutils.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/emitterutils.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/exceptions.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/exceptions.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/exceptions.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/exp.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/exp.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/exp.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/fptostring.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/fptostring.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/fptostring.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/memory.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/memory.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/memory.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/node.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/node.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/node.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/node_data.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/node_data.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/node_data.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/nodebuilder.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/nodebuilder.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/nodebuilder.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/nodeevents.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/nodeevents.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/nodeevents.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/null.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/null.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/null.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/ostream_wrapper.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/ostream_wrapper.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/ostream_wrapper.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/parse.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/parse.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/parse.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/parser.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/parser.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/parser.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/regex_yaml.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/regex_yaml.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/regex_yaml.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/scanner.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scanner.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scanner.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/scanscalar.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scanscalar.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scanscalar.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/scantag.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scantag.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scantag.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/scantoken.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scantoken.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/scantoken.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/simplekey.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/simplekey.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/simplekey.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/singledocparser.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/singledocparser.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/singledocparser.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/stream.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/stream.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/stream.cpp"
+},
+{
+  "directory": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-build",
+  "command": "/usr/bin/c++ -DYAML_CPP_STATIC_DEFINE -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/include -I/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src -O3 -DNDEBUG -fPIC -std=c++20 -o CMakeFiles/yaml-cpp.dir/src/tag.cpp.o -c /home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/tag.cpp",
+  "file": "/home/spujol-s/42/common_core/cpp/tap/build/_deps/yaml-cpp-src/src/tag.cpp"
+}
+]

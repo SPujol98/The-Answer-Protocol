@@ -1,0 +1,18 @@
+command_names_are_case_insensitive 3 0.000534509
+reply_formatting 3 0.000502995
+utf8_validation 3 0.000594202
+framing_recovers_after_long_line 3 0.000556826
+world_meets_minimums 3 0.00095285
+move_through_exit 3 0.000896616
+move_without_exit 3 0.00120488
+take_multiword_name 3 0.00111242
+group_create_invite_join_chat 3 0.00337085
+defeat_quest_completes 3 0.00341996
+defeated_enemy_respawns 3 0.00135816
+fetch_quest_completes 3 0.00124699
+consumed_fetch_item_respawns 3 0.00130585
+connect_reply_precedes_stats 1 0.00339445
+connect_notifies_existing_players 1 0.0032262
+connect_duplicate_name 1 0.00357484
+connect_name_too_long 1 0.00295893
+---

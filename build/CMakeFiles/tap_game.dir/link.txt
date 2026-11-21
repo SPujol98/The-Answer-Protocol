@@ -1,0 +1,2 @@
+/usr/bin/ar qc libtap_game.a CMakeFiles/tap_game.dir/server/Game.cpp.o CMakeFiles/tap_game.dir/server/World.cpp.o
+/usr/bin/ranlib libtap_game.a
