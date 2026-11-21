@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG CMakeFiles/tap-server.dir/server/server.cpp.o -o bin/tap-server  libtap_game.a libtap_common.a _deps/yaml-cpp-build/libyaml-cpp.a 

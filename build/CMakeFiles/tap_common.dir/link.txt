@@ -1,2 +1,0 @@
-/usr/bin/ar qc libtap_common.a CMakeFiles/tap_common.dir/common/Logger.cpp.o CMakeFiles/tap_common.dir/common/Protocol.cpp.o CMakeFiles/tap_common.dir/common/Socket.cpp.o
-/usr/bin/ranlib libtap_common.a
