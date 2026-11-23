@@ -1,6 +1,6 @@
 BUILD_DIR ?= build
 HOST ?= 127.0.0.1
-PORT ?= 4242
+PORT ?= 4343
 WORLD ?= world.yaml
 NAME ?=
 
@@ -28,7 +28,7 @@ lint: install
 	cmake --build $(BUILD_DIR) --parallel
 	@if command -v clang-format >/dev/null; then \
 		clang-format --dry-run --Werror common/*.cpp common/*.hpp server/*.cpp server/*.hpp \
-			cli/*.cpp tests/*.cpp; \
+			cli/*.cpp gui/*.cpp gui/*.hpp tests/*.cpp; \
 	else \
 		echo "clang-format not found: strict -Wall -Wextra -Wpedantic -Werror build passed"; \
 	fi

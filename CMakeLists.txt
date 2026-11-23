@@ -8,7 +8,7 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/bin")
 
 include(FetchContent)
-find_package(yaml-cpp QUIET)
+find_package(yaml-cpp 0.8 QUIET)
 if(NOT yaml-cpp_FOUND)
     set(YAML_CPP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
     set(YAML_CPP_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
@@ -35,7 +35,7 @@ add_library(tap_game
     server/World.cpp
 )
 target_include_directories(tap_game PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
-target_link_libraries(tap_game PUBLIC tap_common yaml-cpp)
+target_link_libraries(tap_game PUBLIC tap_common yaml-cpp::yaml-cpp)
 
 add_executable(tap-server server/server.cpp)
 target_link_libraries(tap-server PRIVATE tap_game)
@@ -86,6 +86,10 @@ if(BUILD_TESTING)
         connect_notifies_existing_players
         connect_duplicate_name
         connect_name_too_long
+        quit_before_connect
+        quit_with_arguments_before_connect
+        game_command_before_connect
+        unknown_or_malformed_before_connect
     )
     foreach(test_case IN LISTS TAP_TEST_CASES)
         add_test(NAME ${test_case} COMMAND tap-tests ${test_case})
