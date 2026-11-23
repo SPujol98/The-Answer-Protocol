@@ -1,0 +1,327 @@
+commit b74af487c8f885d5546d654abc96bd29f2e1913b
+Author: spujol-s <sergiopujol.98@gmail.com>
+Date:   Thu Oct 22 11:58:13 2026 +0200
+
+    Add missing standard headers (cctype, stdexcept, cerrno)
+
+diff --git a/cli/cli.cpp b/cli/cli.cpp
+index 3455e11..62cc91e 100644
+--- a/cli/cli.cpp
++++ b/cli/cli.cpp
+@@ -10,6 +10,7 @@
+ #include <sys/socket.h>
+ #include <thread>
+ #include <unistd.h>
++#include <stdexcept>
+ 
+ namespace {
+ 
+diff --git a/server/Game.cpp b/server/Game.cpp
+index 3dbdebd..5424af6 100644
+--- a/server/Game.cpp
++++ b/server/Game.cpp
+@@ -2,6 +2,7 @@
+ 
+ #include <algorithm>
+ #include <sstream>
++#include <cctype>
+ 
+ namespace tap {
+ namespace {
+diff --git a/server/server.cpp b/server/server.cpp
+index 428215e..f4fcd8c 100644
+--- a/server/server.cpp
++++ b/server/server.cpp
+@@ -9,10 +9,12 @@
+ #include <csignal>
+ #include <cstdlib>
+ #include <cstring>
++#include <cerrno>
+ #include <deque>
+ #include <iostream>
+ #include <map>
+ #include <memory>
++#include <stdexcept>
+ #include <netdb.h>
+ #include <string>
+ #include <sys/socket.h>
+
+commit 390ff764a3ac96526a63d7ae68b9bf05876ab50c
+Author: spujol-s <sergiopujol.98@gmail.com>
+Date:   Thu Oct 22 12:38:06 2026 +0200
+
+    Extract end_combat helper and reset defending on death
+
+diff --git a/server/Game.cpp b/server/Game.cpp
+index 5424af6..fee9b7b 100644
+--- a/server/Game.cpp
++++ b/server/Game.cpp
+@@ -1,8 +1,8 @@
+ #include "server/Game.hpp"
+ 
+ #include <algorithm>
+-#include <sstream>
+ #include <cctype>
++#include <sstream>
+ 
+ namespace tap {
+ namespace {
+@@ -206,8 +206,7 @@ std::string Game::move(Player& player, const Command& command)
+ 
+     const std::string previous = player.room;
+     player.room = exit->second;
+-    player.combat_target.clear();
+-    player.defending = false;
++    end_combat(player);
+     broadcast_room(previous, event("ROOM PRESENCE LEAVE", player.name), player.name);
+     broadcast_room(player.room, event("ROOM PRESENCE ENTER", player.name), player.name);
+     logger_.info("move", {{"player", player.name}, {"from", previous}, {"to", player.room}});
+@@ -396,16 +395,12 @@ std::string Game::attack(Player& player, const Command& command)
+                    npcs.end());
+         for (auto& entry : players_) {
+             Player& other = entry.second;
+-            if (other.combat_target == npc_id) {
+-                other.combat_target.clear();
+-                other.defending = false;
+-            }
++            if (other.combat_target == npc_id)
++                end_combat(other);
+         }
+         NpcInstance replacement = make_npc(npc_type);
+         const std::string replacement_id = replacement.id;
+         npcs.push_back(std::move(replacement));
+-        player.combat_target.clear();
+-        player.defending = false;
+         advance_defeat_quests(player, npc_type);
+         combat_status = "victory";
+         broadcast_room(combat_room,
+@@ -426,7 +421,7 @@ std::string Game::attack(Player& player, const Command& command)
+             const std::string old_room = player.room;
+             player.room = world_.respawn_room;
+             player.hp = 50;
+-            player.combat_target.clear();
++            end_combat(player);
+             combat_status = "defeated";
+             broadcast_room(old_room, event("ROOM PRESENCE LEAVE", player.name), player.name);
+             broadcast_room(player.room, event("ROOM PRESENCE ENTER", player.name), player.name);
+@@ -465,8 +460,7 @@ std::string Game::flee(Player& player)
+ {
+     if (player.combat_target.empty())
+         return error(not_in_combat, "NOT_IN_COMBAT");
+-    player.combat_target.clear();
+-    player.defending = false;
++    end_combat(player);
+     logger_.info("combat_flee", {{"player", player.name}});
+     return ok("fled");
+ }
+@@ -693,6 +687,12 @@ void Game::remove_from_group(Player& player)
+         iterator->second.leader = *iterator->second.members.begin();
+ }
+ 
++void Game::end_combat(Player& player)
++{
++    player.combat_target.clear();
++    player.defending = false;
++}
++
+ void Game::send(Player& player, const std::string& message)
+ {
+     if (!player.sink->enqueue(message))
+diff --git a/server/Game.hpp b/server/Game.hpp
+index ac3e690..281d83b 100644
+--- a/server/Game.hpp
++++ b/server/Game.hpp
+@@ -100,6 +100,7 @@ private:
+     void advance_defeat_quests(Player& player, const std::string& npc_type);
+     void respawn_item(const std::string& item_type);
+     void remove_from_group(Player& player);
++    void end_combat(Player& player);
+ 
+     void send(Player& player, const std::string& message);
+     void broadcast_global(const std::string& message, const std::string& excluded = {});
+
+commit c793a5a0d7fff3ddc001c28b7f5c5e185b410d92
+Author: spujol-s <sergiopujol.98@gmail.com>
+Date:   Sun Oct 25 18:09:01 2026 +0100
+
+    Rotate NPC dialogue lines per player in TALK
+
+diff --git a/server/Game.cpp b/server/Game.cpp
+index fee9b7b..b810ca7 100644
+--- a/server/Game.cpp
++++ b/server/Game.cpp
+@@ -567,6 +567,18 @@ std::string Game::quests(const Player& player) const
+     return ok(json + ']');
+ }
+ 
++std::string handleTalkCommand(Player& player, NpcInstance& npc)
++{
++    if (player.room_id == npc.room_id)
++    {
++
++    }
++    else
++    {
++        map
++    }
++}
++
+ ItemInstance Game::make_item(const std::string& type)
+ {
+     return {type + "." + std::to_string(next_item_id_++), type};
+diff --git a/server/Game.hpp b/server/Game.hpp
+index 281d83b..e3c80a0 100644
+--- a/server/Game.hpp
++++ b/server/Game.hpp
+@@ -44,6 +44,7 @@ struct Player {
+     std::string combat_target;
+     bool defending = false;
+     std::shared_ptr<MessageSink> sink;
++    std::map<std::string, std::size_t> dialogue_progress;
+ };
+ 
+ struct CommandResult {
+
+commit d322a52d66e11dfd62a7d3af089306fe1a2b8c92
+Author: spujol-s <sergiopujol.98@gmail.com>
+Date:   Tue Oct 27 12:24:32 2026 +0100
+
+    Rotate NPC dialogue lines per player in TALK
+
+diff --git a/server/Game.cpp b/server/Game.cpp
+index b810ca7..08c4ee2 100644
+--- a/server/Game.cpp
++++ b/server/Game.cpp
+@@ -360,8 +360,12 @@ std::string Game::talk(Player& player, const Command& command)
+     if (npc == nullptr)
+         return error(not_found, "NPC_NOT_FOUND");
+     const NpcDefinition& definition = world_.npcs.at(npc->type);
+-    const std::string dialogue =
+-        definition.dialogue.empty() ? "..." : definition.dialogue.front();
++    std::string dialogue = "...";
++    if (!definition.dialogue.empty()) {
++        std::size_t& count = player.dialogue_progress[npc->id];
++        dialogue = definition.dialogue[count % definition.dialogue.size()];
++        ++count;
++    }
+     logger_.info("npc_talk", {{"player", player.name}, {"npc", npc->id}});
+     return ok(dialogue);
+ }
+@@ -567,18 +571,6 @@ std::string Game::quests(const Player& player) const
+     return ok(json + ']');
+ }
+ 
+-std::string handleTalkCommand(Player& player, NpcInstance& npc)
+-{
+-    if (player.room_id == npc.room_id)
+-    {
+-
+-    }
+-    else
+-    {
+-        map
+-    }
+-}
+-
+ ItemInstance Game::make_item(const std::string& type)
+ {
+     return {type + "." + std::to_string(next_item_id_++), type};
+diff --git a/tests/tests.cpp b/tests/tests.cpp
+index 9c1de6d..af2a705 100644
+--- a/tests/tests.cpp
++++ b/tests/tests.cpp
+@@ -180,8 +180,26 @@ void test_fetch_quest()
+             "consumed fetch resource respawns for other players");
+ }
+ 
++void test_talk_rotation()
++{
++    tap::Logger logger;
++    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
++
++    auto alice = std::make_shared<FakeSink>();
++    require(game.connect("alice", alice) == "OK connected", "talk player connects");
++    run(game, "alice", "MOVE north");
++
++    const std::string first = run(game, "alice", "TALK baker").reply;
++    const std::string second = run(game, "alice", "TALK baker").reply;
++    const std::string third = run(game, "alice", "TALK baker").reply;
++
++    require(first != second, "TALK rotates through dialogue lines");
++    require(first == third, "TALK wraps around after the last line");
++}
++
+ } // namespace
+ 
++
+ int main()
+ {
+     test_protocol();
+@@ -191,5 +209,6 @@ int main()
+     test_groups();
+     test_combat_quest();
+     test_fetch_quest();
++    test_talk_rotation();
+     std::cout << "All TAP tests passed\n";
+ }
+
+commit a710d5b50a92f5bb141a0cd664ac1f3ed41b076a
+Author: spujol-s <sergiopujol.98@gmail.com>
+Date:   Tue Oct 27 13:20:28 2026 +0100
+
+    Return ERR 202 before CONNECT and accept QUIT while unauthenticated
+
+diff --git a/README.md b/README.md
+index 468ddf3..71d6b18 100644
+--- a/README.md
++++ b/README.md
+@@ -75,10 +75,16 @@ Documented extensions and choices:
+   commands use `ERR 202 NOT_CONNECTED`; repeated CONNECT uses
+   `ERR 203 ALREADY_CONNECTED`; invalid DEFEND/FLEE uses `ERR 407 NOT_IN_COMBAT`;
+   missing targets use `ERR 408 TARGET_MISSING`.
++- Before `CONNECT`, only `CONNECT <username>` and `QUIT` are accepted. `QUIT` replies
++  `OK bye` and closes the connection gracefully. Any other command returns
++  `ERR 202 NOT_CONNECTED`; an empty line or a `CONNECT` without exactly one username
++  returns `ERR 400 BAD_REQUEST`.
+ - Group lookup extensions reuse `404` with explicit `PLAYER_NOT_FOUND` or
+   `GROUP_INVITE_NOT_FOUND`; a non-leader invite uses `401 NOT_GROUP_LEADER`.
+ - `WHO` follows the RFC response `OK players=<count>`.
+-- `TALK` follows the RFC plain-dialogue response.
++- `TALK` follows the RFC plain-dialogue response and cycles through the NPC's dialogue
++  lines. Each player keeps a separate counter per NPC instance, so conversations are
++  independent between players and wrap around after the last line.
+ - Additional informational events are `EVT ROOM ITEM ...`, `EVT ROOM COMBAT ...`,
+   `EVT QUEST OBJECTIVE ...`, and `EVT QUEST COMPLETE ...`. Clients may ignore
+   unknown events.
+diff --git a/server/server.cpp b/server/server.cpp
+index f4fcd8c..8ba7e5b 100644
+--- a/server/server.cpp
++++ b/server/server.cpp
+@@ -151,10 +151,23 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
+         logger->info("command_received",
+                      {{"remote", remote}, {"player", player_name}, {"line", line}});
+         if (player_name.empty()) {
+-            if (command.name != "CONNECT" || command.arguments.size() != 1) {
+-                const std::string reply = tap::error(400, "BAD_REQUEST");
+-                output->enqueue(reply);
+-                logger->warn("response_error", {{"remote", remote}, {"response", reply}});
++            if (command.name == "QUIT") {
++                const std::string out = tap::ok("bye");
++                output->enqueue(out);
++                logger->info("response", {{"remote", remote}, {"response", out}});
++                graceful = true;
++                break;
++            }
++            std::string rejection; 
++            if (command.name.empty()) 
++                rejection = tap::error(400, "BAD_REQUEST");
++            else if (command.name != "CONNECT")
++                rejection = tap::error(202, "NOT_CONNECTED");
++            else if (command.arguments.size() != 1) 
++                rejection = tap::error(400, "BAD_REQUEST");
++            if (!rejection.empty()) {
++                output->enqueue(rejection);
++                logger->warn("response_error", {{"remote", remote}, {"response", rejection}});
+                 continue;
+             }
+             const std::string reply = game->connect(command.arguments.front(), output);

@@ -410,6 +410,50 @@ void test_unknown_or_malformed_before_connect()
     require(connect_result.reply == "ERR 400 BAD_REQUEST", "CONNECT with two names");
 }
 
+void test_move_ends_combat()
+{
+    // Arrange
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+    require(game.connect("alice", std::make_shared<FakeSink>()) == "OK connected", "connect");
+    walk(game, "alice", {"east", "east", "south", "down"});
+    require(run(game, "alice", "ATTACK goblin").reply.find("\"status\":\"combat\"") !=
+                std::string::npos,
+            "combat starts");
+
+    // Act
+    walk(game, "alice", {"up"});
+    const std::string defend = run(game, "alice", "DEFEND").reply;
+
+    // Assert
+    require(defend == "ERR 407 NOT_IN_COMBAT", "leaving the room ends combat");
+}
+
+void test_death_respawns_and_ends_combat()
+{
+    // Arrange
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+    require(game.connect("alice", std::make_shared<FakeSink>()) == "OK connected", "connect");
+    walk(game, "alice", {"east", "east", "south", "down"});
+
+    // Act
+    bool defeated = false;
+    for (int attempt = 0; attempt < 50 && !defeated; ++attempt)
+        defeated = run(game, "alice", "ATTACK goblin").reply.find("\"status\":\"defeated\"") !=
+                   std::string::npos;
+    const std::string defend = run(game, "alice", "DEFEND").reply;
+    const std::string status = run(game, "alice", "STATUS").reply;
+    const std::string look = run(game, "alice", "LOOK").reply;
+
+    // Assert
+    require(defeated, "goblins eventually defeat the player");
+    require(defend == "ERR 407 NOT_IN_COMBAT", "death ends combat");
+    require(status.find("\"hp\":50") != std::string::npos, "respawn with reduced health");
+    require(status.find("\"status\":\"healthy\"") != std::string::npos, "no longer in combat");
+    require(look.find("\"id\":\"loc.square\"") != std::string::npos, "respawn at a safe room");
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -436,6 +480,8 @@ int main(int argc, char** argv)
         {"quit_with_arguments_before_connect", test_quit_with_arguments_before_connect},
         {"game_command_before_connect", test_game_command_before_connect},
         {"unknown_or_malformed_before_connect", test_unknown_or_malformed_before_connect},
+        {"move_ends_combat", test_move_ends_combat},
+        {"death_respawns_and_ends_combat", test_death_respawns_and_ends_combat},
     };
     if (argc == 2 && std::string_view(argv[1]) == "--list") {
         for (const auto& [name, test] : tests)

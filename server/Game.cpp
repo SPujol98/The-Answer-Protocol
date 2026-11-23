@@ -229,8 +229,7 @@ std::string Game::move(Player& player, const Command& command)
 
     const std::string previous = player.room;
     player.room = exit->second;
-    player.combat_target.clear();
-    player.defending = false;
+    end_combat(player);
     broadcast_room(previous, event("ROOM PRESENCE LEAVE", player.name), player.name);
     broadcast_room(player.room, event("ROOM PRESENCE ENTER", player.name), player.name);
     logger_.info("move", {{"player", player.name}, {"from", previous}, {"to", player.room}});
@@ -416,16 +415,12 @@ std::string Game::attack(Player& player, const Command& command)
             npcs.end());
         for (auto& entry : players_) {
             Player& other = entry.second;
-            if (other.combat_target == npc_id) {
-                other.combat_target.clear();
-                other.defending = false;
-            }
+            if (other.combat_target == npc_id)
+                end_combat(other);
         }
         NpcInstance replacement = make_npc(npc_type);
         const std::string replacement_id = replacement.id;
         npcs.push_back(std::move(replacement));
-        player.combat_target.clear();
-        player.defending = false;
         advance_defeat_quests(player, npc_type);
         combat_status = "victory";
         broadcast_room(combat_room, event("ROOM COMBAT", player.name + " defeated " + npc_id),
@@ -445,7 +440,7 @@ std::string Game::attack(Player& player, const Command& command)
             const std::string old_room = player.room;
             player.room = world_.respawn_room;
             player.hp = 50;
-            player.combat_target.clear();
+            end_combat(player);
             combat_status = "defeated";
             broadcast_room(old_room, event("ROOM PRESENCE LEAVE", player.name), player.name);
             broadcast_room(player.room, event("ROOM PRESENCE ENTER", player.name), player.name);
@@ -483,8 +478,7 @@ std::string Game::flee(Player& player)
 {
     if (player.combat_target.empty())
         return error(not_in_combat, "NOT_IN_COMBAT");
-    player.combat_target.clear();
-    player.defending = false;
+    end_combat(player);
     logger_.info("combat_flee", {{"player", player.name}});
     return ok("fled");
 }
@@ -707,6 +701,12 @@ void Game::send(Player& player, const std::string& message)
 {
     if (!player.sink->enqueue(message))
         logger_.warn("send_queue_full", {{"player", player.name}});
+}
+
+void Game::end_combat(Player& player)
+{
+    player.combat_target.clear();
+    player.defending = false;
 }
 
 void Game::broadcast_global(const std::string& message, const std::string& excluded)
