@@ -21,8 +21,8 @@ std::string timestamp()
     gmtime_r(&value, &time);
 
     std::ostringstream output;
-    output << std::put_time(&time, "%Y-%m-%dT%H:%M:%S") << '.' << std::setw(3)
-           << std::setfill('0') << milliseconds.count() << 'Z';
+    output << std::put_time(&time, "%Y-%m-%dT%H:%M:%S") << '.' << std::setw(3) << std::setfill('0')
+           << milliseconds.count() << 'Z';
     return output.str();
 }
 

@@ -2,8 +2,8 @@
 
 #include <algorithm>
 #include <array>
-#include <sstream>
 #include <cctype>
+#include <sstream>
 
 namespace tap {
 namespace {
@@ -32,10 +32,11 @@ std::string string_array(const std::vector<std::string>& values)
 
 bool is_game_command(std::string_view name)
 {
-    static constexpr std::array<std::string_view, 15> names{"LOOK", "MOVE", "CHAT", "WHO", "GROUP", "TAKE", "DROP", "INVENTORY", "TALK", "ATTACK", "DEFEND", "FLEE", "STATUS", "QUEST", "QUESTS"};
+    static constexpr std::array<std::string_view, 15> names{
+        "LOOK", "MOVE",   "CHAT",   "WHO",  "GROUP",  "TAKE",  "DROP",  "INVENTORY",
+        "TALK", "ATTACK", "DEFEND", "FLEE", "STATUS", "QUEST", "QUESTS"};
     return std::find(names.begin(), names.end(), name) != names.end();
 }
-
 
 std::string suffix(std::string_view id)
 {
@@ -62,7 +63,8 @@ std::string Game::connect(const std::string& name, std::shared_ptr<MessageSink> 
     std::lock_guard lock(mutex_);
     std::string reply = ok("connected");
     if (name.empty() || name.size() > 32 || !is_safe_text(name) ||
-        std::any_of(name.begin(), name.end(), [](unsigned char value) { return std::isspace(value); }))
+        std::any_of(name.begin(), name.end(),
+                    [](unsigned char value) { return std::isspace(value); }))
         reply = error(bad_request, "BAD_REQUEST");
     else if (players_.contains(name))
         reply = error(201, "NAME_IN_USE");
@@ -84,10 +86,11 @@ std::string Game::connect(const std::string& name, std::shared_ptr<MessageSink> 
 CommandResult Game::handle_unauthenticated(const Command& command)
 {
     if (command.name == "QUIT")
-        return {};
-    if ()
-        return {};
-    return {};
+        return {command.arguments.empty() ? ok("bye") : error(bad_request, "BAD_REQUEST"),
+                command.arguments.empty()};
+    if (is_game_command(command.name))
+        return {error(not_connected, "NOT_CONNECTED")};
+    return {error(bad_request, "BAD_REQUEST")};
 }
 
 void Game::disconnect(const std::string& name)
@@ -126,9 +129,9 @@ CommandResult Game::handle(const std::string& player_name, const Command& comman
         return {error(not_connected, "NOT_CONNECTED"), true};
 
     Player& player = iterator->second;
-    logger_.info("command", {{"player", player.name},
-                             {"command", command.name},
-                             {"arguments", command.rest(0)}});
+    logger_.info(
+        "command",
+        {{"player", player.name}, {"command", command.name}, {"arguments", command.rest(0)}});
 
     CommandResult result;
     if (command.name == "LOOK")
@@ -156,8 +159,7 @@ CommandResult Game::handle(const std::string& player_name, const Command& comman
         result.reply =
             command.arguments.empty() ? defend(player) : error(bad_request, "BAD_REQUEST");
     else if (command.name == "FLEE")
-        result.reply =
-            command.arguments.empty() ? flee(player) : error(bad_request, "BAD_REQUEST");
+        result.reply = command.arguments.empty() ? flee(player) : error(bad_request, "BAD_REQUEST");
     else if (command.name == "STATUS")
         result.reply =
             command.arguments.empty() ? status(player) : error(bad_request, "BAD_REQUEST");
@@ -209,8 +211,8 @@ std::string Game::look(const Player& player) const
     const std::string json =
         "{\"room\":{\"id\":" + json_string(room.id) + ",\"name\":" + json_string(room.name) +
         ",\"description\":" + json_string(room.description) + ",\"exits\":" + exits +
-        "},\"players\":" + string_array(player_names) + ",\"items\":" +
-        string_array(item_ids) + ",\"npcs\":" + string_array(npc_ids) + '}';
+        "},\"players\":" + string_array(player_names) + ",\"items\":" + string_array(item_ids) +
+        ",\"npcs\":" + string_array(npc_ids) + '}';
     return ok(json);
 }
 
@@ -355,9 +357,8 @@ std::string Game::drop(Player& player, const Command& command)
     if (item == nullptr)
         return error(not_found, "ITEM_NOT_IN_INVENTORY");
     const std::string id = item->id;
-    const auto iterator =
-        std::find_if(player.inventory.begin(), player.inventory.end(),
-                     [&id](const ItemInstance& value) { return value.id == id; });
+    const auto iterator = std::find_if(player.inventory.begin(), player.inventory.end(),
+                                       [&id](const ItemInstance& value) { return value.id == id; });
     rooms_.at(player.room).items.push_back(std::move(*iterator));
     player.inventory.erase(iterator);
     broadcast_room(player.room, event("ROOM ITEM", player.name + " dropped " + id), player.name);
@@ -382,8 +383,7 @@ std::string Game::talk(Player& player, const Command& command)
     if (npc == nullptr)
         return error(not_found, "NPC_NOT_FOUND");
     const NpcDefinition& definition = world_.npcs.at(npc->type);
-    const std::string dialogue =
-        definition.dialogue.empty() ? "..." : definition.dialogue.front();
+    const std::string dialogue = definition.dialogue.empty() ? "..." : definition.dialogue.front();
     logger_.info("npc_talk", {{"player", player.name}, {"npc", npc->id}});
     return ok(dialogue);
 }
@@ -410,11 +410,10 @@ std::string Game::attack(Player& player, const Command& command)
         const std::string npc_id = npc->id;
         const std::string npc_type = npc->type;
         auto& npcs = rooms_.at(player.room).npcs;
-        npcs.erase(std::remove_if(npcs.begin(), npcs.end(),
-                                  [&npc_id](const NpcInstance& value) {
-                                      return value.id == npc_id;
-                                  }),
-                   npcs.end());
+        npcs.erase(
+            std::remove_if(npcs.begin(), npcs.end(),
+                           [&npc_id](const NpcInstance& value) { return value.id == npc_id; }),
+            npcs.end());
         for (auto& entry : players_) {
             Player& other = entry.second;
             if (other.combat_target == npc_id) {
@@ -429,12 +428,11 @@ std::string Game::attack(Player& player, const Command& command)
         player.defending = false;
         advance_defeat_quests(player, npc_type);
         combat_status = "victory";
-        broadcast_room(combat_room,
-                       event("ROOM COMBAT", player.name + " defeated " + npc_id), player.name);
+        broadcast_room(combat_room, event("ROOM COMBAT", player.name + " defeated " + npc_id),
+                       player.name);
         logger_.info("combat_victory", {{"player", player.name}, {"npc", npc_id}});
-        logger_.info(
-            "npc_respawn",
-            {{"npc", replacement_id}, {"type", npc_type}, {"room", combat_room}});
+        logger_.info("npc_respawn",
+                     {{"npc", replacement_id}, {"type", npc_type}, {"room", combat_room}});
     }
     else {
         int counter = definition.attack;
@@ -453,21 +451,20 @@ std::string Game::attack(Player& player, const Command& command)
             broadcast_room(player.room, event("ROOM PRESENCE ENTER", player.name), player.name);
             logger_.warn("player_respawn", {{"player", player.name}, {"room", player.room}});
         }
-        logger_.info("combat_counter",
-                     {{"player", player.name}, {"npc", npc->id}, {"damage", std::to_string(counter)}});
+        logger_.info(
+            "combat_counter",
+            {{"player", player.name}, {"npc", npc->id}, {"damage", std::to_string(counter)}});
         broadcast_room(combat_room,
-                       event("ROOM COMBAT",
-                             player.name + " hit " + npc->id + " for " +
-                                 std::to_string(damage) + "; counter=" +
-                                 std::to_string(counter)),
+                       event("ROOM COMBAT", player.name + " hit " + npc->id + " for " +
+                                                std::to_string(damage) +
+                                                "; counter=" + std::to_string(counter)),
                        player.name);
     }
 
     logger_.info("combat_attack",
                  {{"player", player.name}, {"npc", query}, {"damage", std::to_string(damage)}});
-    return ok("{\"attacker_hp\":" + std::to_string(player.hp) +
-              ",\"target_hp\":" + std::to_string(target_hp) +
-              ",\"damage\":" + std::to_string(damage) +
+    return ok("{\"attacker_hp\":" + std::to_string(player.hp) + ",\"target_hp\":" +
+              std::to_string(target_hp) + ",\"damage\":" + std::to_string(damage) +
               ",\"status\":" + json_string(combat_status) + '}');
 }
 
@@ -525,8 +522,7 @@ std::string Game::quest(Player& player, const Command& command)
         logger_.info("quest_accepted", {{"player", player.name}, {"quest", definition.id}});
         return ok("{\"quest_id\":" + json_string(definition.id) +
                   ",\"description\":" + json_string(definition.description) +
-                  ",\"reward\":" + json_string(definition.reward) +
-                  ",\"status\":\"active\"}");
+                  ",\"reward\":" + json_string(definition.reward) + ",\"status\":\"active\"}");
     }
     if (progress->second.status == QuestProgress::Status::Completed)
         return error(no_quest, "NO_QUEST_AVAILABLE");
@@ -549,16 +545,16 @@ std::string Game::quest(Player& player, const Command& command)
 
     if (definition.kind == QuestDefinition::Kind::Fetch) {
         std::uint32_t removed = 0;
-        player.inventory.erase(
-            std::remove_if(player.inventory.begin(), player.inventory.end(),
-                           [&](const ItemInstance& item) {
-                               if (removed < definition.amount && item.type == definition.target) {
-                                   ++removed;
-                                   return true;
-                               }
-                               return false;
-                           }),
-            player.inventory.end());
+        player.inventory.erase(std::remove_if(player.inventory.begin(), player.inventory.end(),
+                                              [&](const ItemInstance& item) {
+                                                  if (removed < definition.amount &&
+                                                      item.type == definition.target) {
+                                                      ++removed;
+                                                      return true;
+                                                  }
+                                                  return false;
+                                              }),
+                               player.inventory.end());
         for (std::uint32_t count = 0; count < removed; ++count)
             respawn_item(definition.target);
     }
@@ -567,8 +563,7 @@ std::string Game::quest(Player& player, const Command& command)
     send(player, event("QUEST COMPLETE", definition.id));
     logger_.info("quest_completed", {{"player", player.name}, {"quest", definition.id}});
     return ok("{\"quest_id\":" + json_string(definition.id) +
-              ",\"reward\":" + json_string(definition.reward) +
-              ",\"status\":\"completed\"}");
+              ",\"reward\":" + json_string(definition.reward) + ",\"status\":\"completed\"}");
 }
 
 std::string Game::quests(const Player& player) const
@@ -580,11 +575,10 @@ std::string Game::quests(const Player& player) const
             json += ',';
         first = false;
         const QuestDefinition& definition = world_.quests.at(id);
-        const std::uint32_t value =
-            definition.kind == QuestDefinition::Kind::Fetch &&
-                    progress.status == QuestProgress::Status::Active
-                ? fetch_progress(player, definition)
-                : progress.progress;
+        const std::uint32_t value = definition.kind == QuestDefinition::Kind::Fetch &&
+                                            progress.status == QuestProgress::Status::Active
+                                        ? fetch_progress(player, definition)
+                                        : progress.progress;
         json += "{\"quest_id\":" + json_string(id) + ",\"status\":" +
                 json_string(progress.status == QuestProgress::Status::Completed ? "completed"
                                                                                 : "active") +
@@ -615,20 +609,17 @@ ItemInstance* Game::resolve_inventory_item(Player& player, const std::string& qu
 ItemInstance* Game::resolve_room_item(const Player& player, const std::string& query)
 {
     auto& items = rooms_.at(player.room).items;
-    const auto iterator = std::find_if(items.begin(), items.end(),
-                                       [&](const ItemInstance& item) {
-                                           return matches_item(item, query);
-                                       });
+    const auto iterator = std::find_if(items.begin(), items.end(), [&](const ItemInstance& item) {
+        return matches_item(item, query);
+    });
     return iterator == items.end() ? nullptr : &*iterator;
 }
 
 NpcInstance* Game::resolve_npc(const Player& player, const std::string& query)
 {
     auto& npcs = rooms_.at(player.room).npcs;
-    const auto iterator = std::find_if(npcs.begin(), npcs.end(),
-                                       [&](const NpcInstance& npc) {
-                                           return matches_npc(npc, query);
-                                       });
+    const auto iterator = std::find_if(
+        npcs.begin(), npcs.end(), [&](const NpcInstance& npc) { return matches_npc(npc, query); });
     return iterator == npcs.end() ? nullptr : &*iterator;
 }
 
@@ -642,8 +633,8 @@ bool Game::matches_item(const ItemInstance& item, const std::string& query) cons
 bool Game::matches_npc(const NpcInstance& npc, const std::string& query) const
 {
     const NpcDefinition& definition = world_.npcs.at(npc.type);
-    return iequals(npc.id, query) || iequals(npc.type, query) ||
-           iequals(suffix(npc.type), query) || iequals(definition.name, query);
+    return iequals(npc.id, query) || iequals(npc.type, query) || iequals(suffix(npc.type), query) ||
+           iequals(definition.name, query);
 }
 
 std::uint32_t Game::fetch_progress(const Player& player, const QuestDefinition& quest) const
@@ -670,22 +661,20 @@ void Game::advance_defeat_quests(Player& player, const std::string& npc_type)
             progress.progress = std::min(quest.amount, progress.progress + 1);
             if (progress.progress == quest.amount)
                 send(player, event("QUEST OBJECTIVE", id + " ready"));
-            logger_.info("quest_progress",
-                         {{"player", player.name},
-                          {"quest", id},
-                          {"progress", std::to_string(progress.progress)}});
+            logger_.info("quest_progress", {{"player", player.name},
+                                            {"quest", id},
+                                            {"progress", std::to_string(progress.progress)}});
         }
     }
 }
 
 void Game::respawn_item(const std::string& item_type)
 {
-    const auto origin = std::find_if(world_.rooms.begin(), world_.rooms.end(),
-                                     [&](const auto& entry) {
-                                         return std::find(entry.second.items.begin(),
-                                                          entry.second.items.end(),
-                                                          item_type) != entry.second.items.end();
-                                     });
+    const auto origin =
+        std::find_if(world_.rooms.begin(), world_.rooms.end(), [&](const auto& entry) {
+            return std::find(entry.second.items.begin(), entry.second.items.end(), item_type) !=
+                   entry.second.items.end();
+        });
     if (origin == world_.rooms.end())
         return;
     ItemInstance item = make_item(item_type);

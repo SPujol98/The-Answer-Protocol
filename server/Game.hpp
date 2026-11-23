@@ -55,8 +55,7 @@ class Game {
 public:
     Game(World world, Logger& logger);
 
-    [[nodiscard]] std::string connect(const std::string& name,
-                                      std::shared_ptr<MessageSink> sink);
+    [[nodiscard]] std::string connect(const std::string& name, std::shared_ptr<MessageSink> sink);
     void disconnect(const std::string& name);
     [[nodiscard]] CommandResult handle(const std::string& player_name, const Command& command);
     [[nodiscard]] static CommandResult handle_unauthenticated(const Command& command);

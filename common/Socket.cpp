@@ -154,7 +154,8 @@ int connect_tcp(std::string_view host, std::string_view port)
     hints.ai_socktype = SOCK_STREAM;
 
     addrinfo* addresses = nullptr;
-    if (::getaddrinfo(std::string(host).c_str(), std::string(port).c_str(), &hints, &addresses) != 0)
+    if (::getaddrinfo(std::string(host).c_str(), std::string(port).c_str(), &hints, &addresses) !=
+        0)
         return -1;
 
     int descriptor = -1;

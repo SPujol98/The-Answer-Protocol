@@ -24,10 +24,9 @@ Command parse_command(std::string_view line)
     Command command;
     std::istringstream stream{std::string(line)};
     stream >> command.name;
-    std::transform(command.name.begin(), command.name.end(), command.name.begin(),
-                   [](unsigned char character) {
-                       return static_cast<char>(std::toupper(character));
-                   });
+    std::transform(
+        command.name.begin(), command.name.end(), command.name.begin(),
+        [](unsigned char character) { return static_cast<char>(std::toupper(character)); });
 
     std::string argument;
     while (stream >> argument)

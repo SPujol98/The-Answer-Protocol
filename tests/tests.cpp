@@ -356,6 +356,60 @@ void test_connect_name_too_long()
             "the error is delivered through the sink");
 }
 
+void test_quit_before_connect()
+{
+    // Arrange
+    const tap::Command command = tap::parse_command("QUIT");
+
+    // Act
+    const tap::CommandResult result = tap::Game::handle_unauthenticated(command);
+
+    // Assert
+    require(result.reply == "OK bye", "QUIT is accepted before CONNECT");
+    require(result.quit, "the connection is closed");
+}
+
+void test_quit_with_arguments_before_connect()
+{
+    // Arrange
+    const tap::Command command = tap::parse_command("QUIT now");
+
+    // Act
+    const tap::CommandResult result = tap::Game::handle_unauthenticated(command);
+
+    // Assert
+    require(result.reply == "ERR 400 BAD_REQUEST", "QUIT takes no arguments");
+    require(!result.quit, "the connection stays open");
+}
+
+void test_game_command_before_connect()
+{
+    // Arrange
+    const tap::Command command = tap::parse_command("LOOK");
+
+    // Act
+    const tap::CommandResult result = tap::Game::handle_unauthenticated(command);
+
+    // Assert
+    require(result.reply == "ERR 202 NOT_CONNECTED", "known command needs CONNECT first");
+    require(!result.quit, "the connection stays open");
+}
+
+void test_unknown_or_malformed_before_connect()
+{
+    // Arrange
+    const tap::Command unknown = tap::parse_command("DANCE");
+    const tap::Command two_names = tap::parse_command("CONNECT alice bob");
+
+    // Act
+    const tap::CommandResult unknown_result = tap::Game::handle_unauthenticated(unknown);
+    const tap::CommandResult connect_result = tap::Game::handle_unauthenticated(two_names);
+
+    // Assert
+    require(unknown_result.reply == "ERR 400 BAD_REQUEST", "unknown command");
+    require(connect_result.reply == "ERR 400 BAD_REQUEST", "CONNECT with two names");
+}
+
 } // namespace
 
 int main(int argc, char** argv)

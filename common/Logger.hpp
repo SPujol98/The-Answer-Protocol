@@ -1,8 +1,8 @@
 #pragma once
 
-#include <initializer_list>
 #include <condition_variable>
 #include <deque>
+#include <initializer_list>
 #include <mutex>
 #include <string>
 #include <string_view>

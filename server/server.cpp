@@ -5,17 +5,17 @@
 #include "server/World.hpp"
 
 #include <arpa/inet.h>
+#include <cerrno>
 #include <chrono>
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
-#include <cerrno>
 #include <deque>
 #include <iostream>
 #include <map>
 #include <memory>
-#include <stdexcept>
 #include <netdb.h>
+#include <stdexcept>
 #include <string>
 #include <sys/socket.h>
 #include <thread>
@@ -104,8 +104,7 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
         output->start();
     }
     catch (const std::exception& exception) {
-        logger->error("writer_thread_failed",
-                      {{"remote", remote}, {"reason", exception.what()}});
+        logger->error("writer_thread_failed", {{"remote", remote}, {"reason", exception.what()}});
         ::close(descriptor);
         return;
     }
@@ -121,6 +120,12 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
     bool graceful = false;
     auto window_start = std::chrono::steady_clock::now();
     unsigned commands = 0;
+    const auto log_reply = [&](const std::string& reply) {
+        if (reply.starts_with("ERR"))
+            logger->warn("response_error", {{"remote", remote}, {"response", reply}});
+        else
+            logger->info("response", {{"remote", remote}, {"response", reply}});
+    };
 
     while (output->running()) {
         std::string line;
@@ -151,18 +156,20 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
         logger->info("command_received",
                      {{"remote", remote}, {"player", player_name}, {"line", line}});
         if (player_name.empty()) {
-            if (command.name != "CONNECT" || command.arguments.size() != 1) {
-                const std::string reply = tap::error(400, "BAD_REQUEST");
-                output->enqueue(reply);
-                logger->warn("response_error", {{"remote", remote}, {"response", reply}});
+            if (command.name == "CONNECT" && command.arguments.size() == 1) {
+                const std::string reply = game->connect(command.arguments.front(), output);
+                log_reply(reply);
+                if (!reply.starts_with("ERR"))
+                    player_name = command.arguments.front();
                 continue;
             }
-            const std::string reply = game->connect(command.arguments.front(), output);
-            if (!output->enqueue(reply))
+            const tap::CommandResult result = tap::Game::handle_unauthenticated(command);
+            output->enqueue(result.reply);
+            log_reply(result.reply);
+            if (result.quit) {
+                graceful = true;
                 break;
-            logger->info("response", {{"remote", remote}, {"response", reply}});
-            if (!reply.starts_with("ERR"))
-                player_name = command.arguments.front();
+            }
             continue;
         }
 
@@ -212,8 +219,7 @@ int main(int argc, char** argv)
             }
             timeval send_timeout{};
             send_timeout.tv_sec = 2;
-            ::setsockopt(descriptor, SOL_SOCKET, SO_SNDTIMEO, &send_timeout,
-                         sizeof(send_timeout));
+            ::setsockopt(descriptor, SOL_SOCKET, SO_SNDTIMEO, &send_timeout, sizeof(send_timeout));
             const std::string remote = peer_address(address, length);
             const std::string host = peer_host(address, length);
             auto& history = recent_connections[host];
