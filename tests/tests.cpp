@@ -525,6 +525,43 @@ void test_group_events_delivered()
     require(bob_got_group_msg, "bob receives group chat event");
 }
 
+void test_talk_rotates_dialogue()
+{
+    // Arrange
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+    require(game.connect("alice", std::make_shared<FakeSink>()) == "OK connected", "connect");
+    walk(game, "alice", {"north"});
+
+    // Act
+    const std::string first = run(game, "alice", "TALK baker").reply;
+    const std::string second = run(game, "alice", "TALK baker").reply;
+    const std::string third = run(game, "alice", "TALK baker").reply;
+
+    // Assert
+    require(first == "OK Fresh bread, straight from the oven!", "first dialogue line");
+    require(second == "OK The northern path reaches the old watchtower.", "second dialogue line");
+    require(third == first, "dialogue wraps around after the last line");
+}
+
+void test_talk_progress_is_per_player()
+{
+    // Arrange
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+    require(game.connect("alice", std::make_shared<FakeSink>()) == "OK connected", "alice");
+    require(game.connect("bob", std::make_shared<FakeSink>()) == "OK connected", "bob");
+    walk(game, "alice", {"north"});
+    walk(game, "bob", {"north"});
+    const std::string alice_first = run(game, "alice", "TALK baker").reply;
+
+    // Act
+    const std::string bob_first = run(game, "bob", "TALK baker").reply;
+
+    // Assert
+    require(bob_first == alice_first, "bob starts at the first line too");
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -556,6 +593,8 @@ int main(int argc, char** argv)
         {"combat_defend_and_flee", test_combat_defend_and_flee},
         {"who_and_quests_format", test_who_and_quests_format},
         {"group_events_delivered", test_group_events_delivered},
+        {"talk_rotates_dialogue", test_talk_rotates_dialogue},
+        {"talk_progress_is_per_player", test_talk_progress_is_per_player},
     };
     if (argc == 2 && std::string_view(argv[1]) == "--list") {
         for (const auto& [name, test] : tests)

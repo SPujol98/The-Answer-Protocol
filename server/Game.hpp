@@ -44,6 +44,7 @@ struct Player {
     std::string combat_target;
     bool defending = false;
     std::shared_ptr<MessageSink> sink;
+    std::map<std::string, std::size_t> dialogue_progress;
 };
 
 struct CommandResult {

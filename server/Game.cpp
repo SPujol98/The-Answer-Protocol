@@ -382,7 +382,12 @@ std::string Game::talk(Player& player, const Command& command)
     if (npc == nullptr)
         return error(not_found, "NPC_NOT_FOUND");
     const NpcDefinition& definition = world_.npcs.at(npc->type);
-    const std::string dialogue = definition.dialogue.empty() ? "..." : definition.dialogue.front();
+        std::string dialogue = "...";
+    if (!definition.dialogue.empty()) {
+        std::size_t& count = player.dialogue_progress[npc->id];
+        dialogue = definition.dialogue[count % definition.dialogue.size()];
+        ++count;
+    }
     logger_.info("npc_talk", {{"player", player.name}, {"npc", npc->id}});
     return ok(dialogue);
 }

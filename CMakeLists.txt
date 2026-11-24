@@ -95,6 +95,8 @@ if(BUILD_TESTING)
         combat_defend_and_flee
         who_and_quests_format
         group_events_delivered
+        talk_rotates_dialogue
+        talk_progress_is_per_player
     )
     foreach(test_case IN LISTS TAP_TEST_CASES)
         add_test(NAME ${test_case} COMMAND tap-tests ${test_case})
