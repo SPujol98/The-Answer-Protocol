@@ -454,6 +454,77 @@ void test_death_respawns_and_ends_combat()
     require(look.find("\"id\":\"loc.square\"") != std::string::npos, "respawn at a safe room");
 }
 
+void test_combat_defend_and_flee()
+{
+    // Arrange
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+    auto sink = std::make_shared<FakeSink>();
+    require(game.connect("alice", sink) == "OK connected", "connect");
+    walk(game, "alice", {"east", "east", "south", "down"});
+    require(run(game, "alice", "ATTACK goblin").reply.find("\"status\":\"combat\"") !=
+                std::string::npos,
+            "enter combat");
+
+    // Act
+    const std::string defend_reply = run(game, "alice", "DEFEND").reply;
+    const std::string flee_reply = run(game, "alice", "FLEE").reply;
+    const std::string after_flee_defend = run(game, "alice", "DEFEND").reply;
+
+    // Assert
+    require(defend_reply.starts_with("OK "), "DEFEND succeeds in combat");
+    require(flee_reply.starts_with("OK "), "FLEE succeeds in combat");
+    require(after_flee_defend == "ERR 407 NOT_IN_COMBAT", "no longer in combat after FLEE");
+}
+
+void test_who_and_quests_format()
+{
+    // Arrange
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+    require(game.connect("alice", std::make_shared<FakeSink>()) == "OK connected", "alice");
+    require(game.connect("bob", std::make_shared<FakeSink>()) == "OK connected", "bob");
+
+    // Act
+    const std::string who_reply = run(game, "alice", "WHO").reply;
+    const std::string quests_reply = run(game, "alice", "QUESTS").reply;
+
+    // Assert
+    require(who_reply.starts_with("OK "), "WHO returns OK");
+    require(who_reply.find("alice") != std::string::npos, "WHO includes alice");
+    require(who_reply.find("bob") != std::string::npos, "WHO includes bob");
+    require(quests_reply.starts_with("OK "), "QUESTS returns OK");
+}
+
+void test_group_events_delivered()
+{
+    // Arrange
+    tap::Logger logger;
+    tap::Game game(tap::World::load(TAP_WORLD_PATH), logger);
+    auto alice_sink = std::make_shared<FakeSink>();
+    auto bob_sink = std::make_shared<FakeSink>();
+    require(game.connect("alice", alice_sink) == "OK connected", "alice");
+    require(game.connect("bob", bob_sink) == "OK connected", "bob");
+    alice_sink->messages.clear();
+    bob_sink->messages.clear();
+
+    // Act
+    run(game, "alice", "GROUP CREATE");
+    run(game, "alice", "GROUP INVITE bob");
+    run(game, "bob", "GROUP JOIN alice");
+    run(game, "alice", "CHAT GROUP team ready");
+
+    // Assert
+    bool bob_got_group_msg = false;
+    for (const auto& msg : bob_sink->messages) {
+        if (msg.find("team ready") != std::string::npos) {
+            bob_got_group_msg = true;
+            break;
+        }
+    }
+    require(bob_got_group_msg, "bob receives group chat event");
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -482,6 +553,9 @@ int main(int argc, char** argv)
         {"unknown_or_malformed_before_connect", test_unknown_or_malformed_before_connect},
         {"move_ends_combat", test_move_ends_combat},
         {"death_respawns_and_ends_combat", test_death_respawns_and_ends_combat},
+        {"combat_defend_and_flee", test_combat_defend_and_flee},
+        {"who_and_quests_format", test_who_and_quests_format},
+        {"group_events_delivered", test_group_events_delivered},
     };
     if (argc == 2 && std::string_view(argv[1]) == "--list") {
         for (const auto& [name, test] : tests)

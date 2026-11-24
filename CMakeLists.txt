@@ -92,6 +92,9 @@ if(BUILD_TESTING)
         unknown_or_malformed_before_connect
         move_ends_combat
         death_respawns_and_ends_combat
+        combat_defend_and_flee
+        who_and_quests_format
+        group_events_delivered
     )
     foreach(test_case IN LISTS TAP_TEST_CASES)
         add_test(NAME ${test_case} COMMAND tap-tests ${test_case})
