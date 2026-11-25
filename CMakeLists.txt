@@ -112,6 +112,11 @@ if(BUILD_TESTING)
     set(TAP_GUI_TEST_CASES
         classify_replies
         classify_events
+        receives_lines_in_order
+        joins_split_lines
+        send_reaches_server
+        reports_closed_connection
+        destructor_stops_blocked_reader
     )
     foreach(test_case IN LISTS TAP_GUI_TEST_CASES)
         add_test(NAME gui.${test_case} COMMAND tap-gui-tests ${test_case})
