@@ -106,14 +106,16 @@ struct ConnectionSlot { // RAII guard for active connection slot
     {
         counter.fetch_add(1, std::memory_order_relaxed);
     }
-    ~ConnectionSlot() { counter.fetch_sub(1, std::memory_order_relaxed); }
+    ~ConnectionSlot()
+    {
+        counter.fetch_sub(1, std::memory_order_relaxed);
+    }
     ConnectionSlot(const ConnectionSlot&) = delete;
     ConnectionSlot& operator=(const ConnectionSlot&) = delete;
 };
 
 void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game> game,
-                  std::shared_ptr<tap::Logger> logger,
-                  std::atomic<std::size_t>& active_connections)
+                  std::shared_ptr<tap::Logger> logger, std::atomic<std::size_t>& active_connections)
 {
     ConnectionSlot slot(active_connections); // Track active client until thread exits
     auto output = std::make_shared<tap::OutboundChannel>(descriptor);
