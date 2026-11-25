@@ -19,6 +19,19 @@ NetClient::NetClient(int descriptor) : descriptor_(descriptor), output_(descript
     reader_ = std::thread(&NetClient::read_loop, this);
 }
 
+NetClient::~NetClient()
+{
+    output_.stop(false);
+    if (reader_.joinable())
+        reader_.join();
+    ::close(descriptor_);
+}
+
+bool NetClient::send(std::string line)
+{
+    return connected_ && output_.enqueue(std::move(line));
+}
+
 std::vector<ServerMessage> NetClient::poll()
 {
     std::deque<ServerMessage> received;
@@ -26,10 +39,7 @@ std::vector<ServerMessage> NetClient::poll()
         std::lock_guard lock(mutex_);
         received.swap(inbox_);
     }
-    return
-    {
-        std::make_move_iterator(received.begin()), std::make_move_iterator(received.end())
-    }
+    return {std::make_move_iterator(received.begin()), std::make_move_iterator(received.end())};
 }
 
 bool NetClient::connected() const
@@ -48,9 +58,9 @@ void NetClient::read_loop()
         if (status != ReadStatus::Line)
             break;
         std::lock_guard lock(mutex_);
-        inbox_.push_back(classify(std::move));
+        inbox_.push_back(classify(std::move(line)));
     }
-    connected = false;
+    connected_ = false;
     std::lock_guard lock(mutex_);
     inbox_.push_back({ServerMessage::Kind::Closed, {}});
 }
