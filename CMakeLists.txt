@@ -43,7 +43,11 @@ target_link_libraries(tap-server PRIVATE tap_game)
 add_executable(tap-cli cli/cli.cpp)
 target_link_libraries(tap-cli PRIVATE tap_common)
 
-set(TAP_TARGETS tap_common tap_game tap-server tap-cli)
+add_library(tap_gui_net gui/NetClient.cpp)
+target_include_directories(tap_gui_net PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+target_link_libraries(tap_gui_net PUBLIC tap_common)
+
+set(TAP_TARGETS tap_common tap_game tap-server tap-cli tap_gui_net)
 foreach(target IN LISTS TAP_TARGETS)
     target_compile_options(${target} PRIVATE -Wall -Wextra -Wpedantic -Werror)
 endforeach()
@@ -100,5 +104,17 @@ if(BUILD_TESTING)
     )
     foreach(test_case IN LISTS TAP_TEST_CASES)
         add_test(NAME ${test_case} COMMAND tap-tests ${test_case})
+    endforeach()
+    
+    add_executable(tap-gui-tests tests/net_client_tests.cpp)
+    target_link_libraries(tap-gui-tests PRIVATE tap_gui_net)
+    target_compile_options(tap-gui-tests PRIVATE -Wall -Wextra -Wpedantic -Werror)
+    set(TAP_GUI_TEST_CASES
+        classify_replies
+        classify_events
+    )
+    foreach(test_case IN LISTS TAP_GUI_TEST_CASES)
+        add_test(NAME gui.${test_case} COMMAND tap-gui-tests ${test_case})
+        set_tests_properties(gui.${test_case} PROPERTIES TIMEOUT 5)
     endforeach()
 endif()
