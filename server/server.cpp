@@ -5,6 +5,7 @@
 #include "server/World.hpp"
 
 #include <arpa/inet.h>
+#include <atomic>
 #include <cerrno>
 #include <chrono>
 #include <csignal>
@@ -22,6 +23,9 @@
 #include <unistd.h>
 
 namespace {
+
+constexpr std::size_t max_connections = 128;
+constexpr auto connect_timeout = std::chrono::seconds(5);
 
 struct Options {
     std::string host = "127.0.0.1";
@@ -96,9 +100,22 @@ std::string peer_host(const sockaddr_storage& address, socklen_t length)
     return host;
 }
 
+struct ConnectionSlot { // RAII guard for active connection slot
+    std::atomic<std::size_t>& counter;
+    explicit ConnectionSlot(std::atomic<std::size_t>& active) : counter(active)
+    {
+        counter.fetch_add(1, std::memory_order_relaxed);
+    }
+    ~ConnectionSlot() { counter.fetch_sub(1, std::memory_order_relaxed); }
+    ConnectionSlot(const ConnectionSlot&) = delete;
+    ConnectionSlot& operator=(const ConnectionSlot&) = delete;
+};
+
 void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game> game,
-                  std::shared_ptr<tap::Logger> logger)
+                  std::shared_ptr<tap::Logger> logger,
+                  std::atomic<std::size_t>& active_connections)
 {
+    ConnectionSlot slot(active_connections); // Track active client until thread exits
     auto output = std::make_shared<tap::OutboundChannel>(descriptor);
     try {
         output->start();
@@ -108,6 +125,11 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
         ::close(descriptor);
         return;
     }
+
+    timeval recv_timeout{}; // Timeout while waiting for CONNECT
+    recv_timeout.tv_sec = static_cast<time_t>(connect_timeout.count());
+    ::setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &recv_timeout, sizeof(recv_timeout));
+
     const std::string greeting = tap::ok("hello proto=1");
     if (!output->enqueue(greeting)) {
         output->stop(false);
@@ -129,14 +151,18 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
 
     while (output->running()) {
         std::string line;
+        errno = 0;
         const tap::ReadStatus status = reader.read(line);
         if (status == tap::ReadStatus::TooLong) {
             output->enqueue(tap::error(400, "BAD_REQUEST"));
             logger->warn("line_too_long", {{"remote", remote}});
             continue;
         }
-        if (status != tap::ReadStatus::Line)
+        if (status != tap::ReadStatus::Line) {
+            if (player_name.empty() && (errno == EAGAIN || errno == EWOULDBLOCK))
+                logger->warn("connect_timeout", {{"remote", remote}});
             break;
+        }
         if (!tap::is_safe_text(line)) {
             const std::string reply = tap::error(400, "BAD_REQUEST");
             output->enqueue(reply);
@@ -159,8 +185,12 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
             if (command.name == "CONNECT" && command.arguments.size() == 1) {
                 const std::string reply = game->connect(command.arguments.front(), output);
                 log_reply(reply);
-                if (!reply.starts_with("ERR"))
+                if (!reply.starts_with("ERR")) {
                     player_name = command.arguments.front();
+                    timeval no_timeout{}; // Clear CONNECT timeout once authenticated
+                    ::setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &no_timeout,
+                                 sizeof(no_timeout));
+                }
                 continue;
             }
             const tap::CommandResult result = tap::Game::handle_unauthenticated(command);
@@ -206,6 +236,7 @@ int main(int argc, char** argv)
         logger->info("server_started",
                      {{"host", options.host}, {"port", options.port}, {"world", options.world}});
         std::map<std::string, std::deque<std::chrono::steady_clock::time_point>> recent_connections;
+        std::atomic<std::size_t> active_connections{0};
         while (true) {
             sockaddr_storage address{};
             socklen_t length = sizeof(address);
@@ -215,6 +246,13 @@ int main(int argc, char** argv)
                 if (errno == EINTR)
                     continue;
                 logger->error("accept_failed", {{"reason", std::strerror(errno)}});
+                std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Backoff
+                continue;
+            }
+            if (active_connections.load(std::memory_order_relaxed) >= max_connections) {
+                logger->warn("max_connections_reached",
+                             {{"limit", std::to_string(max_connections)}});
+                ::close(descriptor);
                 continue;
             }
             timeval send_timeout{};
@@ -222,17 +260,26 @@ int main(int argc, char** argv)
             ::setsockopt(descriptor, SOL_SOCKET, SO_SNDTIMEO, &send_timeout, sizeof(send_timeout));
             const std::string remote = peer_address(address, length);
             const std::string host = peer_host(address, length);
-            auto& history = recent_connections[host];
             const auto now = std::chrono::steady_clock::now();
-            while (!history.empty() && now - history.front() > std::chrono::seconds(10))
-                history.pop_front();
+            for (auto it = recent_connections.begin(); it != recent_connections.end();) {
+                auto& entries = it->second;
+                while (!entries.empty() && now - entries.front() > std::chrono::seconds(10))
+                    entries.pop_front();
+                if (entries.empty())
+                    it = recent_connections.erase(it);
+                else
+                    ++it;
+            }
+            auto& history = recent_connections[host];
             history.push_back(now);
             if (history.size() == 11)
                 logger->warn("abuse_rapid_connections",
                              {{"host", host}, {"count", std::to_string(history.size())}});
             logger->info("connection_open", {{"remote", remote}});
             try {
-                std::thread(serve_client, descriptor, remote, game, logger).detach();
+                std::thread(serve_client, descriptor, remote, game, logger,
+                            std::ref(active_connections))
+                    .detach();
             }
             catch (const std::exception& exception) {
                 logger->error("connection_thread_failed",
