@@ -490,10 +490,8 @@ void test_who_and_quests_format()
     const std::string quests_reply = run(game, "alice", "QUESTS").reply;
 
     // Assert
-    require(who_reply.starts_with("OK "), "WHO returns OK");
-    require(who_reply.find("alice") != std::string::npos, "WHO includes alice");
-    require(who_reply.find("bob") != std::string::npos, "WHO includes bob");
-    require(quests_reply.starts_with("OK "), "QUESTS returns OK");
+    require(who_reply == "OK players=2", "WHO returns player count");
+    require(quests_reply == "OK []", "QUESTS returns empty JSON array initially");
 }
 
 void test_group_events_delivered()
