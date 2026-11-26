@@ -1,3 +1,4 @@
+#include "gui/ClientState.hpp"
 #include "gui/NetClient.hpp"
 
 #include <chrono>
@@ -180,6 +181,122 @@ void test_destructor_stops_blocked_reader()
     require(elapsed < std::chrono::seconds(1), "destructor returns while the server is silent");
 }
 
+tap::gui::ServerMessage reply(std::string text)
+{
+    return {Kind::Reply, std::move(text)};
+}
+
+tap::gui::ServerMessage event(std::string text)
+{
+    return {Kind::Event, std::move(text)};
+}
+
+void test_state_greeting_is_not_a_reply()
+{
+    // Arrange
+    tap::gui::ClientState state;
+    state.apply(reply("OK hello proto=1"));
+    state.record_sent("CONNECT alice");
+
+    // Act
+    state.apply(reply("OK connected"));
+
+    // Assert
+    require(state.authenticated(), "OK connected answers CONNECT, not the greeting");
+}
+
+void test_state_failed_connect()
+{
+    // Arrange
+    tap::gui::ClientState state;
+    state.apply(reply("OK hello proto=1"));
+    state.record_sent("CONNECT alice");
+
+    // Act
+    state.apply(reply("ERR 201 NAME_IN_USE"));
+
+    // Assert
+    require(!state.authenticated(), "a rejected CONNECT does not log in");
+}
+
+void test_state_events_do_not_consume_replies()
+{
+    // Arrange
+    tap::gui::ClientState state;
+    state.apply(reply("OK hello proto=1"));
+    state.record_sent("CONNECT alice");
+
+    // Act
+    state.apply(event("EVT ROOM PRESENCE ENTER bob"));
+    state.apply(reply("OK connected"));
+
+    // Assert
+    require(state.authenticated(), "the event in between is not taken as the reply");
+}
+
+void test_state_replies_follow_command_order()
+{
+    // Arrange
+    tap::gui::ClientState state;
+    state.apply(reply("OK hello proto=1"));
+    state.record_sent("LOOK");
+    state.record_sent("CONNECT alice");
+
+    // Act
+    state.apply(reply("ERR 202 NOT_CONNECTED"));
+    state.apply(reply("OK connected"));
+
+    // Assert
+    require(state.authenticated(), "the second reply belongs to the second command");
+}
+
+void test_state_log_records_both_directions()
+{
+    // Arrange
+    tap::gui::ClientState state;
+
+    // Act
+    state.apply(reply("OK hello proto=1"));
+    state.record_sent("LOOK");
+
+    // Assert
+    require(state.log().size() == 2, "two log lines");
+    require(state.log()[0] == "OK hello proto=1", "received line is logged");
+    require(state.log()[1] == "> LOOK", "sent line is logged with a prompt");
+}
+
+void test_state_log_is_bounded()
+{
+    // Arrange
+    tap::gui::ClientState state;
+    const std::size_t total = tap::gui::ClientState::max_log_lines + 100;
+
+    // Act
+    for (std::size_t index = 0; index < total; ++index)
+        state.apply(event("EVT TICK " + std::to_string(index)));
+
+    // Assert
+    require(state.log().size() == tap::gui::ClientState::max_log_lines, "log keeps its limit");
+    require(state.log().back() == "EVT TICK " + std::to_string(total - 1), "newest line kept");
+}
+
+void test_state_closed_ends_session()
+{
+    // Arrange
+    tap::gui::ClientState state;
+    state.apply(reply("OK hello proto=1"));
+    state.record_sent("CONNECT alice");
+    state.apply(reply("OK connected"));
+
+    // Act
+    state.apply({Kind::Closed, {}});
+
+    // Assert
+    require(!state.connected(), "no longer connected");
+    require(!state.authenticated(), "no longer logged in");
+    require(state.log().back() == "connection closed", "the close is logged");
+}
+
 } // namespace
 
 int main(int argc, char** argv)
@@ -192,6 +309,13 @@ int main(int argc, char** argv)
         {"send_reaches_server", test_send_reaches_server},
         {"reports_closed_connection", test_reports_closed_connection},
         {"destructor_stops_blocked_reader", test_destructor_stops_blocked_reader},
+        {"state_greeting_is_not_a_reply", test_state_greeting_is_not_a_reply},
+        {"state_failed_connect", test_state_failed_connect},
+        {"state_events_do_not_consume_replies", test_state_events_do_not_consume_replies},
+        {"state_replies_follow_command_order", test_state_replies_follow_command_order},
+        {"state_log_records_both_directions", test_state_log_records_both_directions},
+        {"state_log_is_bounded", test_state_log_is_bounded},
+        {"state_closed_ends_session", test_state_closed_ends_session},
     };
     if (argc == 2 && std::string_view(argv[1]) == "--list") {
         for (const auto& [name, test] : tests)

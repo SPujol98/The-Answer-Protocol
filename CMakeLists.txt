@@ -43,7 +43,7 @@ target_link_libraries(tap-server PRIVATE tap_game)
 add_executable(tap-cli cli/cli.cpp)
 target_link_libraries(tap-cli PRIVATE tap_common)
 
-add_library(tap_gui_net gui/NetClient.cpp)
+add_library(tap_gui_net gui/NetClient.cpp gui/ClientState.cpp)
 target_include_directories(tap_gui_net PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(tap_gui_net PUBLIC tap_common)
 
@@ -156,6 +156,13 @@ if(BUILD_TESTING)
         send_reaches_server
         reports_closed_connection
         destructor_stops_blocked_reader
+        state_greeting_is_not_a_reply
+        state_failed_connect
+        state_events_do_not_consume_replies
+        state_replies_follow_command_order
+        state_log_records_both_directions
+        state_log_is_bounded
+        state_closed_ends_session
     )
     foreach(test_case IN LISTS TAP_GUI_TEST_CASES)
         add_test(NAME gui.${test_case} COMMAND tap-gui-tests ${test_case})
