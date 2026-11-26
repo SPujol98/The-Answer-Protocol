@@ -20,9 +20,8 @@ run-server: build
 run-client: build
 	./$(BUILD_DIR)/bin/tap-cli --host $(HOST) --port $(PORT) $(if $(NAME),--name $(NAME),)
 
-run-client-gui:
-	@echo "The GUI is intentionally not implemented in this server/CLI milestone." >&2
-	@exit 1
+run-client-gui: build
+	./$(BUILD_DIR)/bin/tap-gui
 
 lint: install
 	cmake --build $(BUILD_DIR) --parallel
