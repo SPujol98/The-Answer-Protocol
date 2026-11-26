@@ -21,7 +21,7 @@ run-client: build
 	./$(BUILD_DIR)/bin/tap-cli --host $(HOST) --port $(PORT) $(if $(NAME),--name $(NAME),)
 
 run-client-gui: build
-	./$(BUILD_DIR)/bin/tap-gui
+	./$(BUILD_DIR)/bin/tap-gui --host $(HOST) --port $(PORT) $(if $(NAME),--name $(NAME),)
 
 lint: install
 	cmake --build $(BUILD_DIR) --parallel
