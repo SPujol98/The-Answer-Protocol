@@ -57,6 +57,7 @@ void Logger::error(std::string_view event_name, LogFields fields)
 
 void Logger::write(std::string_view level, std::string_view event_name, LogFields fields)
 {
+    constexpr std::size_t max_entries = 4096;
     std::ostringstream line;
     line << "{\"ts\":" << json_string(timestamp()) << ",\"level\":" << json_string(level)
          << ",\"event\":" << json_string(event_name);
@@ -66,6 +67,10 @@ void Logger::write(std::string_view level, std::string_view event_name, LogField
 
     {
         std::lock_guard lock(mutex_);
+        if (entries_.size() >= max_entries) {
+            entries_.pop_front();
+            ++dropped_count_;
+        }
         entries_.push_back(line.str());
     }
     condition_.notify_one();

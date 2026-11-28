@@ -26,6 +26,12 @@ namespace {
 
 constexpr std::size_t max_connections = 128;
 constexpr auto connect_timeout = std::chrono::seconds(5);
+volatile std::sig_atomic_t stop_requested = 0;
+
+void handle_signal(int)
+{
+    stop_requested = 1;
+}
 
 struct Options {
     std::string host = "127.0.0.1";
@@ -227,6 +233,12 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
 int main(int argc, char** argv)
 {
     std::signal(SIGPIPE, SIG_IGN);
+    struct sigaction signal_action{};
+    signal_action.sa_handler = handle_signal;
+    ::sigemptyset(&signal_action.sa_mask);
+    signal_action.sa_flags = 0;
+    ::sigaction(SIGINT, &signal_action, nullptr);
+    ::sigaction(SIGTERM, &signal_action, nullptr);
     auto logger = std::make_shared<tap::Logger>();
     try {
         const Options options = parse_options(argc, argv);
@@ -239,7 +251,7 @@ int main(int argc, char** argv)
                      {{"host", options.host}, {"port", options.port}, {"world", options.world}});
         std::map<std::string, std::deque<std::chrono::steady_clock::time_point>> recent_connections;
         std::atomic<std::size_t> active_connections{0};
-        while (true) {
+        while (stop_requested == 0) {
             sockaddr_storage address{};
             socklen_t length = sizeof(address);
             const int descriptor =
@@ -289,6 +301,9 @@ int main(int argc, char** argv)
                 ::close(descriptor);
             }
         }
+        ::close(listener); // Close listening socket on shutdown
+        logger->info("server_stopping", {}); // Log before Logger destructor drains queue
+        return EXIT_SUCCESS;
     }
     catch (const std::exception& exception) {
         logger->error("server_fatal", {{"reason", exception.what()}});

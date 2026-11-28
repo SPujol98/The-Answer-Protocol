@@ -33,6 +33,7 @@ private:
     std::condition_variable condition_;
     std::deque<std::string> entries_;
     std::thread worker_;
+    std::size_t dropped_count_ = 0;
     bool stopping_ = false;
 };
 
