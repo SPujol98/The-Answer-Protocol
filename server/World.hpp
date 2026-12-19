@@ -12,7 +12,6 @@ struct ItemDefinition {
     std::string name;
     std::string description;
     bool obtainable = true;
-    int heal = 0;
     int attack_bonus = 0;
 };
 

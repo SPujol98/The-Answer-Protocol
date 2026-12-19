@@ -5,9 +5,9 @@
 #include "server/World.hpp"
 
 #include <arpa/inet.h>
-#include <atomic>
 #include <cerrno>
 #include <chrono>
+#include <condition_variable>
 #include <csignal>
 #include <cstdlib>
 #include <cstring>
@@ -15,7 +15,9 @@
 #include <iostream>
 #include <map>
 #include <memory>
+#include <mutex>
 #include <netdb.h>
+#include <set>
 #include <stdexcept>
 #include <string>
 #include <sys/socket.h>
@@ -25,7 +27,10 @@
 namespace {
 
 constexpr std::size_t max_connections = 128;
-constexpr auto connect_timeout = std::chrono::seconds(5);
+constexpr unsigned max_commands_per_second = 20;
+constexpr std::size_t max_connections_per_10s = 10;
+constexpr std::size_t max_recent_hosts = 1024;
+constexpr auto connect_timeout = std::chrono::seconds(30);
 volatile std::sig_atomic_t stop_requested = 0;
 
 void handle_signal(int)
@@ -106,24 +111,65 @@ std::string peer_host(const sockaddr_storage& address, socklen_t length)
     return host;
 }
 
-struct ConnectionSlot { // RAII guard for active connection slot
-    std::atomic<std::size_t>& counter;
-    explicit ConnectionSlot(std::atomic<std::size_t>& active) : counter(active)
+class ActiveClients {
+public:
+    bool add(int descriptor, std::size_t limit)
     {
-        counter.fetch_add(1, std::memory_order_relaxed);
+        std::lock_guard lock(mutex_);
+        if (descriptors_.size() >= limit)
+            return false;
+        descriptors_.insert(descriptor);
+        return true;
     }
-    ~ConnectionSlot()
+
+    void remove(int descriptor)
     {
-        counter.fetch_sub(1, std::memory_order_relaxed);
+        {
+            std::lock_guard lock(mutex_);
+            descriptors_.erase(descriptor);
+        }
+        done_.notify_all();
     }
-    ConnectionSlot(const ConnectionSlot&) = delete;
-    ConnectionSlot& operator=(const ConnectionSlot&) = delete;
+
+    void shutdown_all()
+    {
+        std::lock_guard lock(mutex_);
+        for (int descriptor : descriptors_)
+            ::shutdown(descriptor, SHUT_RDWR);
+    }
+
+    void wait_all()
+    {
+        std::unique_lock lock(mutex_);
+        done_.wait(lock, [this] { return descriptors_.empty(); });
+    }
+
+private:
+    std::mutex mutex_;
+    std::condition_variable done_;
+    std::set<int> descriptors_;
+};
+
+struct ClientGuard {
+    std::shared_ptr<ActiveClients> clients;
+    int descriptor;
+
+    ClientGuard(std::shared_ptr<ActiveClients> active, int fd)
+        : clients(std::move(active)), descriptor(fd)
+    {
+    }
+    ~ClientGuard()
+    {
+        clients->remove(descriptor);
+    }
+    ClientGuard(const ClientGuard&) = delete;
+    ClientGuard& operator=(const ClientGuard&) = delete;
 };
 
 void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game> game,
-                  std::shared_ptr<tap::Logger> logger, std::atomic<std::size_t>& active_connections)
+                  std::shared_ptr<tap::Logger> logger, std::shared_ptr<ActiveClients> clients)
 {
-    ConnectionSlot slot(active_connections); // Track active client until thread exits
+    ClientGuard guard(std::move(clients), descriptor);
     auto output = std::make_shared<tap::OutboundChannel>(descriptor);
     try {
         output->start();
@@ -134,7 +180,7 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
         return;
     }
 
-    timeval recv_timeout{}; // Timeout while waiting for CONNECT
+    timeval recv_timeout{}; // dont hang forever if they never CONNECT
     recv_timeout.tv_sec = static_cast<time_t>(connect_timeout.count());
     ::setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &recv_timeout, sizeof(recv_timeout));
 
@@ -183,19 +229,22 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
             window_start = now;
             commands = 0;
         }
-        if (++commands == 21)
-            logger->warn("abuse_command_flood", {{"remote", remote}, {"player", player_name}});
+        if (++commands > max_commands_per_second)
+            logger->warn("abuse_command_flood", {{"remote", remote},
+                                                 {"player", player_name},
+                                                 {"count", std::to_string(commands)}});
 
         const tap::Command command = tap::parse_command(line);
-        logger->info("command_received",
-                     {{"remote", remote}, {"player", player_name}, {"line", line}});
         if (player_name.empty()) {
+            logger->info("command", {{"remote", remote},
+                                     {"command", command.name},
+                                     {"arguments", command.rest(0)}});
             if (command.name == "CONNECT" && command.arguments.size() == 1) {
                 const std::string reply = game->connect(command.arguments.front(), output);
                 log_reply(reply);
                 if (!reply.starts_with("ERR")) {
                     player_name = command.arguments.front();
-                    timeval no_timeout{}; // Clear CONNECT timeout once authenticated
+                    timeval no_timeout{}; // ok theyre in, remove the timeout
                     ::setsockopt(descriptor, SOL_SOCKET, SO_RCVTIMEO, &no_timeout,
                                  sizeof(no_timeout));
                 }
@@ -250,7 +299,7 @@ int main(int argc, char** argv)
         logger->info("server_started",
                      {{"host", options.host}, {"port", options.port}, {"world", options.world}});
         std::map<std::string, std::deque<std::chrono::steady_clock::time_point>> recent_connections;
-        std::atomic<std::size_t> active_connections{0};
+        auto clients = std::make_shared<ActiveClients>();
         while (stop_requested == 0) {
             sockaddr_storage address{};
             socklen_t length = sizeof(address);
@@ -260,10 +309,10 @@ int main(int argc, char** argv)
                 if (errno == EINTR)
                     continue;
                 logger->error("accept_failed", {{"reason", std::strerror(errno)}});
-                std::this_thread::sleep_for(std::chrono::milliseconds(100)); // Backoff
+                std::this_thread::sleep_for(std::chrono::milliseconds(100)); // chill a bit
                 continue;
             }
-            if (active_connections.load(std::memory_order_relaxed) >= max_connections) {
+            if (!clients->add(descriptor, max_connections)) {
                 logger->warn("max_connections_reached",
                              {{"limit", std::to_string(max_connections)}});
                 ::close(descriptor);
@@ -284,25 +333,30 @@ int main(int argc, char** argv)
                 else
                     ++it;
             }
-            auto& history = recent_connections[host];
-            history.push_back(now);
-            if (history.size() == 11)
-                logger->warn("abuse_rapid_connections",
-                             {{"host", host}, {"count", std::to_string(history.size())}});
+            if (recent_connections.contains(host) || recent_connections.size() < max_recent_hosts) {
+                auto& history = recent_connections[host];
+                history.push_back(now);
+                if (history.size() > max_connections_per_10s) {
+                    logger->warn("abuse_rapid_connections",
+                                 {{"host", host}, {"count", std::to_string(history.size())}});
+                    history.pop_front();
+                }
+            }
             logger->info("connection_open", {{"remote", remote}});
             try {
-                std::thread(serve_client, descriptor, remote, game, logger,
-                            std::ref(active_connections))
-                    .detach();
+                std::thread(serve_client, descriptor, remote, game, logger, clients).detach();
             }
             catch (const std::exception& exception) {
+                clients->remove(descriptor);
                 logger->error("connection_thread_failed",
                               {{"remote", remote}, {"reason", exception.what()}});
                 ::close(descriptor);
             }
         }
-        ::close(listener); // Close listening socket on shutdown
-        logger->info("server_stopping", {}); // Log before Logger destructor drains queue
+        ::close(listener); // no more accepts
+        clients->shutdown_all();
+        clients->wait_all(); // wait for client threads or we get use after free :/
+        logger->info("server_stopping", {});
         return EXIT_SUCCESS;
     }
     catch (const std::exception& exception) {

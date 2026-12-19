@@ -80,13 +80,20 @@ void Logger::run()
 {
     while (true) {
         std::string entry;
+        std::size_t dropped = 0;
         {
             std::unique_lock lock(mutex_);
             condition_.wait(lock, [this] { return stopping_ || !entries_.empty(); });
             if (entries_.empty() && stopping_)
                 break;
+            dropped = std::exchange(dropped_count_, 0);
             entry = std::move(entries_.front());
             entries_.pop_front();
+        }
+        if (dropped > 0) {
+            std::cerr << "{\"ts\":" << json_string(timestamp())
+                      << ",\"level\":\"WARN\",\"event\":\"log_dropped\",\"count\":"
+                      << json_string(std::to_string(dropped)) << "}\n";
         }
         std::cerr << entry << '\n';
     }

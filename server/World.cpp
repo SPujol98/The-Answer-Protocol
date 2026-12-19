@@ -52,7 +52,6 @@ World World::load(const std::string& path)
         item.name = required_string(node, "name", item.id);
         item.description = required_string(node, "description", item.id);
         item.obtainable = node["obtainable"] ? node["obtainable"].as<bool>() : true;
-        item.heal = node["heal"] ? node["heal"].as<int>() : 0;
         item.attack_bonus = node["attack_bonus"] ? node["attack_bonus"].as<int>() : 0;
         world.items.emplace(item.id, std::move(item));
     }

@@ -49,9 +49,9 @@ int main(int argc, char** argv)
         if (descriptor < 0)
             throw std::runtime_error("Could not connect to " + options.host + ':' + options.port);
 
-        tap::LineReader greeting_reader(descriptor);
+        tap::LineReader reader(descriptor);
         std::string greeting;
-        if (greeting_reader.read(greeting) != tap::ReadStatus::Line)
+        if (reader.read(greeting) != tap::ReadStatus::Line)
             throw std::runtime_error("Server closed before sending its greeting");
         std::cout << greeting << '\n';
 
@@ -59,8 +59,7 @@ int main(int argc, char** argv)
             throw std::runtime_error("Could not send CONNECT");
 
         std::atomic<bool> connected = true;
-        std::thread receiver([&] {
-            tap::LineReader reader(descriptor);
+        std::thread receiver([reader = std::move(reader), &connected]() mutable {
             while (connected) {
                 std::string line;
                 const tap::ReadStatus status = reader.read(line);
@@ -71,7 +70,7 @@ int main(int argc, char** argv)
             connected = false;
         });
 
-        std::string line;
+        std::string line{};
         while (connected) {
             pollfd input{STDIN_FILENO, POLLIN, 0};
             const int ready = ::poll(&input, 1, 100);
@@ -82,8 +81,7 @@ int main(int argc, char** argv)
             }
             if (ready == 0)
                 continue;
-            if ((input.revents & (POLLERR | POLLHUP | POLLNVAL)) != 0 ||
-                !std::getline(std::cin, line))
+            if ((input.revents & (POLLERR | POLLNVAL)) != 0 || !std::getline(std::cin, line))
                 break;
             if (line.size() > 1024) {
                 std::cerr << "Command rejected locally: maximum length is 1024 bytes\n";
@@ -95,7 +93,8 @@ int main(int argc, char** argv)
             }
             if (!tap::send_line(descriptor, line))
                 break;
-            if (tap::parse_command(line).name == "QUIT")
+            const tap::Command parsed = tap::parse_command(line);
+            if (parsed.name == "QUIT" && parsed.arguments.empty())
                 break;
         }
 
