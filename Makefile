@@ -34,6 +34,9 @@ test: build
 
 lint: $(BUILD_DIR)/Makefile
 	cmake --build $(BUILD_DIR) --clean-first --parallel
+	@command -v clang-format >/dev/null || { echo "Error: clang-format is required"; exit 1; }
+	clang-format --dry-run --Werror common/*.cpp common/*.hpp server/*.cpp server/*.hpp \
+		cli/*.cpp gui/*.cpp tests/*.cpp
 
 clean:
 	rm -rf $(BUILD_DIR)

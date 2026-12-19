@@ -150,7 +150,7 @@ make run-server                   # start server on HOST:PORT with WORLD
 make run-client NAME=alice        # start CLI client (NAME is optional)
 make run-client-gui NAME=bob      # start GUI client (NAME is optional)
 make test                         # run the CTest suite
-make lint                         # clean rebuild with -Wall -Wextra -Wpedantic -Werror
+make lint                         # clean -Werror rebuild + clang-format check (.clang-format)
 make clean                        # remove build/
 make re                           # clean and rebuild
 ```

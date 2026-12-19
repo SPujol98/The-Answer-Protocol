@@ -229,16 +229,16 @@ void serve_client(int descriptor, std::string remote, std::shared_ptr<tap::Game>
             window_start = now;
             commands = 0;
         }
-        if (++commands > max_commands_per_second)
-            logger->warn("abuse_command_flood", {{"remote", remote},
-                                                 {"player", player_name},
-                                                 {"count", std::to_string(commands)}});
+        if (++commands == max_commands_per_second + 1) // Warn once per window
+            logger->warn(
+                "abuse_command_flood",
+                {{"remote", remote}, {"player", player_name}, {"count", std::to_string(commands)}});
 
         const tap::Command command = tap::parse_command(line);
         if (player_name.empty()) {
-            logger->info("command", {{"remote", remote},
-                                     {"command", command.name},
-                                     {"arguments", command.rest(0)}});
+            logger->info(
+                "command",
+                {{"remote", remote}, {"command", command.name}, {"arguments", command.rest(0)}});
             if (command.name == "CONNECT" && command.arguments.size() == 1) {
                 const std::string reply = game->connect(command.arguments.front(), output);
                 log_reply(reply);
