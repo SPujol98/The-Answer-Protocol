@@ -2,6 +2,15 @@
 
 # The Answer Protocol (TAP)
 
+![Language](https://img.shields.io/badge/Language-C%2B%2B20-blue)
+![Networking](https://img.shields.io/badge/Networking-TCP%20%C2%B7%20RFC%2042TAP-orange)
+![GUI](https://img.shields.io/badge/GUI-Dear%20ImGui%20%2B%20GLFW-purple)
+![Tests](https://img.shields.io/badge/CTest-28%20passing-brightgreen)
+
+![tap-gui connected to a live server: room view, global chat and the event log](assets/gui.png)
+
+*`tap-gui` connected to a live server. Another player (`alice`, on the terminal client) writes in the global chat and walks in and out of the room; the room view and the event log update in real time.*
+
 ## Description
 
 TAP is a small multiplayer text adventure game (MUD style) built in C++20. Multiple players can connect to the same TCP server to explore rooms, pick up and drop items, talk to NPCs, fight enemies, complete quests, and chat together in real time.
@@ -33,7 +42,7 @@ Default address is `127.0.0.1:4242`. You can override `HOST`, `PORT`, `WORLD`, a
 We kept the server architecture simple and easy to reason about, using a central command dispatcher and a single mutex protecting the game state:
 
 - **Networking (`common/Socket.*`, `server/server.cpp`)**: each client gets one blocking reader thread (`LineReader`) and one dedicated writer thread (`OutboundChannel`). `LineReader` buffers incoming TCP bytes until `\n`, which handles fragmented and coalesced packets properly.
-- **Non-blocking broadcasts**: outgoing lines go into a bounded queue (256 messages max per client). If a client stops reading or lag too much, its queue closes without slowing down broadcasts to everyone else.
+- **Non-blocking broadcasts**: outgoing lines go into a bounded queue (256 messages max per client). If a client stops reading or falls too far behind, its queue closes without slowing down broadcasts to everyone else.
 - **Authoritative game state (`server/Game.*`)**: `Game` owns all mutable rooms, players, groups, combat state, item instances, and quest progress. One mutex serializes commands so actions like taking a unique item or finishing a quest are always atomic.
 - **Static world (`server/World.*`)**: loaded once from `world.yaml` at startup and fully validated before opening the listening socket.
 - **Graceful shutdown**: `ActiveClients` tracks active client file descriptors in a `shared_ptr`. On `SIGINT` or `SIGTERM`, the server stops accepting new connections, shuts down active client sockets, waits for every client thread to clean up, and then exits cleanly.
@@ -60,7 +69,7 @@ Everything on the wire follows RFC 42TAP: UTF-8 over TCP, one `\n`-terminated li
 All mandatory commands are implemented:
 `CONNECT`, `LOOK`, `MOVE`, `QUIT`, `CHAT`, `WHO`, `GROUP CREATE`, `GROUP INVITE`, `GROUP JOIN`, `GROUP LEAVE`, `TAKE`, `DROP`, `INVENTORY`, `TALK`, `ATTACK`, `STATUS`, `QUEST`, and `QUESTS`.
 
-**CLI interface choice**: we choosed the raw-protocol approach for `tap-cli`. Whatever the user types is sent directly to the server (with local checks for max length and control characters), while a background thread prints server replies and `EVT` lines in real time. This makes it very easy to test protocol compliance and to connect to other groups' servers.
+**CLI interface choice**: we chose the raw-protocol approach for `tap-cli`. Whatever the user types is sent directly to the server (with local checks for max length and control characters), while a background thread prints server replies and `EVT` lines in real time. This makes it very easy to test protocol compliance and to connect to other groups' servers.
 
 **Extensions and deviations from RFC 42TAP**:
 - Added `DEFEND` and `FLEE` for turn-based combat, as encouraged by the subject.
@@ -72,7 +81,15 @@ All mandatory commands are implemented:
 - When a player disconnects, any items in their inventory are dropped back in their last room so unique items are never lost.
 - Input lines are capped at 1024 bytes and control characters are rejected.
 
-## Combat System
+## Graphical Client
+
+`tap-gui` is a Dear ImGui / GLFW client that turns the line-based protocol into a live game view: room details with clickable exits and NPC actions, inventory, quests, HP and group in a status bar, global/room/group chat tabs, an event log, and a raw command box for anything the buttons don't cover.
+
+- **Single thread, never blocks**: the socket is polled with a zero timeout once per frame, so the UI keeps rendering at the display rate while partial lines are buffered until `\n`.
+- **Reply matching without IDs**: RFC 42TAP replies (`OK` / `ERR`) carry no request ID, so every sent command goes into a FIFO of pending commands and each reply is matched to the oldest one, the same order the server answers in.
+- **Event-driven refresh**: server events mark what is stale (`EVT ROOM PRESENCE` → room, `EVT ROOM ITEM` → room and inventory, `EVT QUEST COMPLETE` → quests, inventory and room). Flags are flushed once per frame, so a burst of events costs one `LOOK`, not one per event, and automatic refreshes stay out of the log.
+- **Same input rules as the server**: commands over 1024 bytes or with control characters are rejected locally before they reach the socket.
+
 
 We implemented a simple turn-based combat system:
 
